@@ -7,7 +7,7 @@ Original paper: Ilya Loshchilov and Frank Hutter, *Decoupled Weight Decay Regula
 |---|---|---|---|
 | 1. Theory and optimizer validation | L2 = weight decay for SGD (Prop. 1) but not for Adam (Prop. 2); Adam + L2 shrinks small-gradient weights more | [`part1/part1_theory.ipynb`](part1/part1_theory.ipynb) | ~1 min, CPU |
 | 2. Learning rate × weight decay heatmap (paper Fig. 2) | With Adam + L2 the best weight decay shifts with the learning rate; with AdamW it stays fixed | [`part2/part2_lr_wd_heatmap.ipynb`](part2/part2_lr_wd_heatmap.ipynb) | ~72 s per run on a T4 GPU, 120 runs (~2.5 h) |
-| 3. Generalization of AdamW vs Adam + L2 | _added separately_ | | |
+| 3. Generalization of AdamW vs Adam + L2 (paper Sec. 4.3, Fig. 3; Sec. 4.4) | With the weight decay tuned per method at lr = 1e-3, AdamW reaches a lower test error than Adam + L2 (paper: ~15% relative) | [`part3/part3_generalization.ipynb`](part3/part3_generalization.ipynb) | ~77 s per run on a T4 GPU, 18 runs (~25 min) |
 
 ## How to run Part 1
 
@@ -44,3 +44,29 @@ Setup: a 6-layer CNN (~1.1M parameters) on CIFAR-10 with a fixed 45k/5k train/va
 | `part2_grid_val.csv` | Main grid, 96 runs: method, lr, wd, seed, train loss, validation error, test error |
 | `part2_grid_ext.csv` | Edge-check column, 24 runs, same columns |
 | `part2_heatmaps_final.png` | Report figure: validation-error heatmaps for Adam + L2 and AdamW (mean over 3 seeds) |
+
+## How to run Part 3
+
+1. Open `part3/part3_generalization.ipynb` in Google Colab and select a **T4 GPU** runtime (Runtime → Change runtime type → T4 GPU).
+2. Runtime → Run all, and allow Google Drive access when asked. Results are written to `MyDrive/CMP4509_AdamW/results/part3/`. If the session disconnects, Run all again continues where it stopped (finished runs are read from `part3_runs.csv`).
+3. CIFAR-10 is downloaded by torchvision on the first run (about 30 minutes through Colab's slow connection) and then copied to `MyDrive/CMP4509_AdamW/data`, so later sessions skip the download. The notebook uses the same data split (seed 12345), model, `MyAdam` optimizer, augmentation and cosine schedule as Part 2.
+
+Setup: lr = 1e-3 for Adam, Adam + L2 and AdamW; weight decay 1e-3 for Adam + L2 (λ′) and AdamW (λ), which are the values with the lowest **validation** error at lr = 1e-3 in the Part 2 grid; 15 epochs, batch size 128; seeds 0–4 (SGD with momentum, an *untuned* reference: seeds 0–2). Validation error and training loss (on a fixed 5,000-image subset of the training data, without augmentation) are recorded after every epoch. The test error is computed once at the end of each run, for the last-epoch model.
+
+The notebook reports the main claim (paired AdamW vs Adam + L2 test error), the same-training-loss comparison, the effect of L2 on plain Adam, and a mechanism check (median weight ratio against plain Adam by gradient-scale group, the CIFAR-10 version of Part 1, Experiment 2).
+
+**Results of the run used in the report** are in `part3/results/`: `part3_summary.txt` (the notebook's printed summary: all numbers) and `screenshots/` (the Colab output and figures of that run). The full CSVs and figures that the notebook writes (`part3_runs.csv`, `part3_curves.csv`, `part3_table.csv`, `part3_fig3.png`, `part3_mechanism.png`, `part3_mechanism.csv`) are produced when you run it.
+
+| File written to `results/part3/` | Content |
+|---|---|
+| `part3_runs.csv` | One row per run: method, seed, lr, wd, training loss, validation error, test error, seconds |
+| `part3_curves.csv` | One row per epoch and run: validation error/loss, training loss |
+| `part3_table.csv`, `part3_summary.txt` | Final table and all reported numbers |
+| `part3_fig3.png` | Validation error and training loss curves, validation error against training loss (small version of the paper's Figure 3) |
+| `part3_mechanism.csv`, `part3_mechanism.png` | Weight ratio by gradient-scale group |
+
+Headline numbers (test error, mean ± std): AdamW 9.21 ± 0.27 %, Adam + L2 10.04 ± 0.16 %, Adam 10.88 ± 0.34 %; Adam + L2 minus AdamW = 0.83 ± 0.22 points, AdamW better in 5 of 5 paired seeds (8.3 % relative; the paper reports about 15 % with a much larger network and 1800 epochs).
+
+## Notes
+
+- Colab and Kaggle free GPUs were used; every scale-down from the paper is listed in the report.
