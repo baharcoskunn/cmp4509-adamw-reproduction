@@ -1,9 +1,9 @@
-=== PART 3 ÖZET ===  (copied from the Colab output of part3_generalization.ipynb, T4 GPU, 18 runs)
+=== PART 3 ÖZET ===
 Kurulum: CIFAR-10 45k/5k/10k, ~1.15M CNN, 15 epoch, batch 128, cosine, lr=0.001; WD Part 2'de validation ile seçildi.
 Eğitim sayısı: 18 | test kümesine eğitim başına 1 kez bakıldı.
 Test hatası (%), ortalama ± std:
          test_mean  test_std  val_mean  val_std  train_loss  n_seeds
-method
+method                                                              
 Adam        10.878     0.339    10.516    0.094       0.165        5
 Adam+L2     10.036     0.159     9.680    0.320       0.138        5
 AdamW        9.206     0.266     8.952    0.355       0.130        5
@@ -17,10 +17,3 @@ Part 2 ile tutarlılık (3 seed, aynı ayar): AdamW test 9.10 ± 0.19, Adam+L2 t
 3c: Adam − AdamW   = +1.67 ± 0.40 yp (5 seed)  -> decoupled WD'nin Adam'a katkısı
 3c: AdamW − SGD    = -1.45 ± 0.45 yp (3 seed)  (SGD tune EDİLMEDİ: sadece referans)
 Mekanizma: grup5/grup1 oranı  Adam+L2 = 4.24, AdamW = 0.96  (Adam+L2 daha büyükse: büyük gradyanlı ağırlıklar L2'de daha az küçülüyor)
-Median |theta_method| / |theta_Adam| by sqrt(v_hat) group (1 = smallest, 5 = largest):
-  group  Adam+L2  AdamW
-  1      0.130    0.355
-  2      0.176    0.347
-  3      0.207    0.359
-  4      0.319    0.373
-  5      0.553    0.342
