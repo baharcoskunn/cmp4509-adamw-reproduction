@@ -29,13 +29,13 @@ The smaller gain in Part 3 is expected from the scale-down (1.1M-parameter CNN a
 ```
 README.md
 01_theory/
-  part1_theory.ipynb                 # Part 1: theory checks and optimizer validation (CPU)
+  01_theory.ipynb                    # Part 1: theory checks and optimizer validation (CPU)
   results/                           # numbers and figure used in the report
 02_lr_wd_heatmap/
-  part2_lr_wd_heatmap.ipynb          # Part 2: learning rate x weight decay grid (T4 GPU)
+  02_lr_wd_heatmap.ipynb             # Part 2: learning rate x weight decay grid (T4 GPU)
   results/
 03_generalization/
-  part3_generalization.ipynb         # Part 3: AdamW vs Adam + L2 generalization (T4 GPU)
+  03_generalization.ipynb            # Part 3: AdamW vs Adam + L2 generalization (T4 GPU)
   results/
 ```
 
@@ -45,11 +45,11 @@ Every notebook is committed with the outputs of the run used in the report and r
 
 | Claim tested | Notebook | Runtime |
 |---|---|---|
-| L2 = weight decay for SGD (Prop. 1) but not for Adam (Prop. 2); Adam + L2 shrinks small-gradient weights more | [`01_theory/part1_theory.ipynb`](01_theory/part1_theory.ipynb) | ~1 min, CPU |
+| L2 = weight decay for SGD (Prop. 1) but not for Adam (Prop. 2); Adam + L2 shrinks small-gradient weights more | [`01_theory/01_theory.ipynb`](01_theory/01_theory.ipynb) | ~1 min, CPU |
 
 **How to run**
 
-1. Open `01_theory/part1_theory.ipynb` in Google Colab (File → Upload notebook, or open it from GitHub).
+1. Open `01_theory/01_theory.ipynb` in Google Colab (File → Upload notebook, or open it from GitHub).
 2. Select a CPU runtime (Runtime → Change runtime type → CPU).
 3. Runtime → Run all.
 
@@ -71,35 +71,34 @@ Re-running on another PyTorch version can change the smallest gaps in the last d
 
 | Claim tested | Notebook | Runtime |
 |---|---|---|
-| With Adam + L2 the best weight decay shifts with the learning rate; with AdamW it stays fixed | [`02_lr_wd_heatmap/part2_lr_wd_heatmap.ipynb`](02_lr_wd_heatmap/part2_lr_wd_heatmap.ipynb) | ~72 s per run on a T4 GPU, 120 runs (~2.5 h) |
+| With Adam + L2 the best weight decay shifts with the learning rate; with AdamW it stays fixed | [`02_lr_wd_heatmap/02_lr_wd_heatmap.ipynb`](02_lr_wd_heatmap/02_lr_wd_heatmap.ipynb) | ~72 s per run on a T4 GPU, 120 runs (~2.5 h) |
 
 **How to run**
 
-1. Open `02_lr_wd_heatmap/part2_lr_wd_heatmap.ipynb` in Google Colab and select a **T4 GPU** runtime (Runtime → Change runtime type → T4 GPU). On Kaggle: Settings → Accelerator → GPU T4, Internet on.
+1. Open `02_lr_wd_heatmap/02_lr_wd_heatmap.ipynb` in Google Colab and select a **T4 GPU** runtime (Runtime → Change runtime type → T4 GPU). On Kaggle: Settings → Accelerator → GPU T4, Internet on.
 2. Runtime → Run all, and allow Google Drive access when asked. Results are written to `MyDrive/CMP4509_AdamW/results/`, so if the session disconnects, Run all again continues where it stopped.
 3. CIFAR-10 is downloaded by torchvision on the first run.
 
 Setup: a 6-layer CNN (~1.1M parameters) on CIFAR-10 with a fixed 45k/5k train/validation split and the 10k test set; 15 epochs, batch size 128, cosine schedule; seeds 0, 1 and 2. Main grid: learning rate ∈ {1e-4, 3e-4, 1e-3, 3e-3} × 4 weight-decay values per method (96 runs), plus one edge-check column per method (AdamW λ = 3e-3, Adam + L2 λ′ = 3e-2; 24 runs). Hyperparameters are chosen on the **validation** error; the test error is reported only for the selected settings.
 
-**Reusing our results without retraining.** Training cells skip every (method, lr, wd, seed) that is already in the CSVs. Copy `02_lr_wd_heatmap/results/part2_grid_val.csv` and `02_lr_wd_heatmap/results/part2_grid_ext.csv` into `MyDrive/CMP4509_AdamW/results/` (or into `results/` next to the notebook when running outside Colab) and Run all: the notebook only rebuilds the heatmaps and tables.
+**Reusing our results without retraining.** Training cells skip every (method, lr, wd, seed) that is already in the CSVs. Copy `02_lr_wd_heatmap/results/part2_grid_val.csv` and `02_lr_wd_heatmap/results/part2_grid_ext.csv` into `MyDrive/CMP4509_AdamW/results/` (or into `results/` next to the notebook when running outside Colab) and Run all: apart from a 1-epoch speed test, the notebook skips training and only rebuilds the heatmaps and tables.
 
 | File | Content |
 |---|---|
 | `part2_grid_val.csv` | Main grid, 96 runs: method, lr, wd, seed, train loss, validation error, test error |
 | `part2_grid_ext.csv` | Edge-check column, 24 runs, same columns |
 | `part2_best_wd_per_lr.csv` | Best weight decay per learning rate (chosen on validation) and its test error |
-| `part2_heatmaps_final.png` | Validation-error heatmaps for Adam + L2 and AdamW (mean ± std over 3 seeds), as written by the notebook |
-| `part2_heatmaps_en.png` | Report figure: the same heatmaps with English axis labels |
+| `part2_heatmaps.png` | Report figure: validation-error heatmaps for Adam + L2 and AdamW (mean ± std over 3 seeds; red = best cell) |
 
 ## Part 3: generalization of AdamW vs Adam + L2 (paper Sec. 4.3–4.4, Fig. 3)
 
 | Claim tested | Notebook | Runtime |
 |---|---|---|
-| With the weight decay tuned per method at lr = 1e-3, AdamW reaches a lower test error than Adam + L2 (paper: ~15 % relative) | [`03_generalization/part3_generalization.ipynb`](03_generalization/part3_generalization.ipynb) | ~77 s per run on a T4 GPU, 18 runs (~25 min) |
+| With the weight decay tuned per method at lr = 1e-3, AdamW reaches a lower test error than Adam + L2 (paper: ~15 % relative) | [`03_generalization/03_generalization.ipynb`](03_generalization/03_generalization.ipynb) | ~77 s per run on a T4 GPU, 18 runs (~25 min) |
 
 **How to run**
 
-1. Open `03_generalization/part3_generalization.ipynb` in Google Colab and select a **T4 GPU** runtime.
+1. Open `03_generalization/03_generalization.ipynb` in Google Colab and select a **T4 GPU** runtime.
 2. Runtime → Run all, and allow Google Drive access when asked. Results are written to `MyDrive/CMP4509_AdamW/results/part3/`. If the session disconnects, Run all again continues where it stopped (finished runs are read from `part3_runs.csv`).
 3. CIFAR-10 is downloaded by torchvision on the first run and then copied to `MyDrive/CMP4509_AdamW/data`, so later sessions skip the download.
 
@@ -119,3 +118,4 @@ The notebook reports the main claim (paired AdamW vs Adam + L2 test error), the 
 ## Notes
 
 - Compute: free Colab and Kaggle GPUs (T4); every single run is far below 1 hour.
+- Checkpointing: Parts 2 and 3 save every finished run to Google Drive (one CSV row per run, plus the final weights in Part 3). Since a single run takes only 70–80 s, a disconnected session loses at most one run, and Run all resumes from the next unfinished run instead of starting over.
